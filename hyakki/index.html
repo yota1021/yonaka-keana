@@ -344,6 +344,8 @@ const NIGHT=[{n:'一夜目',s:'近所の公園',a:'#2b3d66',b:'#33497a',g:'#4a6a
 /* ---------- 記録 ---------- */
 let save={coin:0,up:{},night:1,sel:0,cos:0,un:[0],kills:{},tk:0,evo:{},ev:0,best:[0,0,0,0,0],runs:0,mute:false,read:false,b:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(save,s)}catch(e){}
+/* 強化はすべて最大から */
+save.up={atk:5,hp:5,spd:4,xp:5,luck:3,rev:1};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 
 /* ---------- 状態 ---------- */
@@ -575,7 +577,7 @@ function result(){st='end';ui();const t=G.t,top=Object.entries(G.dm).filter(e=>W
 function shop(){modal(`<h2>強化</h2><p>小判 ${save.coin}枚</p><div class="sh">${SHOP.map((s,i)=>{const l=save.up[s.k]||0,mx=l>=s.m;return`<button data-s="${i}" ${mx||save.coin<price(i)?'disabled':''}><b>${s.n}</b><small>${s.d}　${pip(l,s.m)}</small><u>${mx?'最大':price(i)+'枚'}</u></button>`}).join('')}</div>`,[['閉じる',null]])}
 $('#card').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){const i=+b.dataset.s,p=price(i);if(save.coin>=p){save.coin-=p;save.up[SHOP[i].k]=(save.up[SHOP[i].k]||0)+1;keep();sfx.coin();shop()}return}const q=e.target.closest('button[data-c]');if(q){const i=+q.dataset.c;if(save.un.includes(i)){save.cos=i;keep();sfx.up();wear()}}});
 function wear(){modal(`<h2>衣装</h2><p>着るもので、最初の武器が変わります。</p><div class="gr">${COS.map((n,i)=>{const u=save.un.includes(i);return`<button data-c="${i}" class="${save.cos===i?'on':''}" ${u?'':'disabled'}><canvas></canvas>${u?n:'？？？'}<small>${u?WP[CW[i]].n+(i===6?'と道具1つ':''):CC[i]}</small></button>`}).join('')}</div>`,[['閉じる',null]],()=>document.querySelectorAll('#card .gr canvas').forEach((el,i)=>{const s=dogOf(i)[0];blit(el,save.un.includes(i)?s:{...s,c:tint(s.c,'#171230')})}))}
-function zukan(){const ks=[...Object.keys(EN).filter(k=>k!=='tsubo'),...Object.keys(BOSS)],seen=k=>(save.kills[k]||0)>0,nm=k=>(YK[k]||BOSS[k]).n;modal(`<h2>妖怪図鑑</h2><p>通算 ${save.tk}たい</p><div class="gr">${ks.map(k=>`<div><canvas></canvas>${seen(k)?nm(k):'？？？'}<small>${seen(k)?save.kills[k]+'たい':'まだ、見ていない'}</small></div>`).join('')}</div><h2>進化の書</h2><div class="gr">${WK.map(w=>`<div><canvas></canvas>${save.evo[w]?WP[w].e:'？？？'}<small>${WP[w].n}<br>＋${PV[WP[w].p].n}</small></div>`).join('')}</div>`,[['閉じる',null]],()=>{const el=[...document.querySelectorAll('#card .gr canvas')];ks.forEach((k,i)=>blit(el[i],seen(k)?SP[k]:{...SP[k],c:tint(SP[k].c,'#171230')}));WK.forEach((w,i)=>{const s=icon(w+'2');blit(el[ks.length+i],save.evo[w]?s:{...s,c:tint(s.c,'#171230')})})})}
+function zukan(){const ks=[...Object.keys(EN).filter(k=>k!=='tsubo'),...Object.keys(BOSS)],seen=k=>true,nm=k=>(YK[k]||BOSS[k]).n;modal(`<h2>妖怪図鑑</h2><p>通算 ${save.tk}たい</p><div class="gr">${ks.map(k=>`<div><canvas></canvas>${seen(k)?nm(k):'？？？'}<small>${(save.kills[k]||0)+'たい'}</small></div>`).join('')}</div><h2>進化の書</h2><div class="gr">${WK.map(w=>`<div><canvas></canvas>${WP[w].e}<small>${WP[w].n}<br>＋${PV[WP[w].p].n}</small></div>`).join('')}</div>`,[['閉じる',null]],()=>{const el=[...document.querySelectorAll('#card .gr canvas')];ks.forEach((k,i)=>blit(el[i],seen(k)?SP[k]:{...SP[k],c:tint(SP[k].c,'#171230')}));WK.forEach((w,i)=>{const s=icon(w+'2');blit(el[ks.length+i],1?s:{...s,c:tint(s.c,'#171230')})})})}
 
 /* ---------- 入力 ---------- */
 let DP=2,ema=16,slow=0;
