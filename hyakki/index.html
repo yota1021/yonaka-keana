@@ -346,6 +346,8 @@ let save={coin:0,up:{},night:1,sel:0,cos:0,un:[0],kills:{},tk:0,evo:{},ev:0,best
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(save,s)}catch(e){}
 /* 強化はすべて最大から */
 save.up={atk:5,hp:5,spd:4,xp:5,luck:3,rev:1};
+/* 衣装もすべて着られる */
+save.un=COS.map((_,i)=>i);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 
 /* ---------- 状態 ---------- */
